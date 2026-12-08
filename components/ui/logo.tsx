@@ -20,6 +20,8 @@ export function LogoMark(props: SVGProps<SVGSVGElement>) {
 
 const sizes = {
   sm: { root: "gap-2", mark: "h-5.5", word: "text-[17px]" },
+  /** Site header. */
+  md: { root: "gap-2", mark: "h-7.75", word: "text-[24px]" },
   lg: { root: "gap-3.5", mark: "h-11", word: "text-[32px]" },
 } as const;
 
