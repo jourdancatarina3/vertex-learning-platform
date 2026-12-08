@@ -95,6 +95,16 @@
   }
 }
 
+/* Site gutters: 45° "/" hairlines in the line color (home mockup). */
+@utility bg-hatch {
+  background-color: var(--color-canvas);
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--color-line) 0 1px,
+    transparent 1px 9.5px
+  );
+}
+
 @layer base {
   html {
     background-color: var(--color-canvas);
