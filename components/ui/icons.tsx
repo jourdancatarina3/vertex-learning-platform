@@ -266,3 +266,42 @@ export const AccessibilityIcon = createIcon("AccessibilityIcon", {
     </>
   ),
 });
+
+/* Home page glyphs. */
+
+export const ArrowRightIcon = createIcon("ArrowRightIcon", {
+  outline: (
+    <>
+      <path d="M5 12h14" />
+      <path d="m13 6 6 6-6 6" />
+    </>
+  ),
+});
+
+export const StarIcon = createIcon("StarIcon", {
+  outline: (
+    <path d="M11.53 2.95a.53.53 0 0 1 .94 0l2.31 4.68a2.12 2.12 0 0 0 1.6 1.16l5.16.76a.53.53 0 0 1 .3.9l-3.74 3.64a2.12 2.12 0 0 0-.61 1.88l.88 5.14a.53.53 0 0 1-.77.56l-4.62-2.43a2.12 2.12 0 0 0-1.97 0L6.4 21.67a.53.53 0 0 1-.77-.56l.88-5.14a2.12 2.12 0 0 0-.61-1.88L2.16 10.45a.53.53 0 0 1 .29-.9l5.17-.76a2.12 2.12 0 0 0 1.6-1.16Z" />
+  ),
+});
+
+/** Plain page with a folded corner (module count). */
+export const FileIcon = createIcon("FileIcon", {
+  outline: (
+    <>
+      <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+      <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+    </>
+  ),
+});
+
+/** Four rising bars (course level). */
+export const SignalIcon = createIcon("SignalIcon", {
+  outline: (
+    <>
+      <path d="M4 20v-.01" />
+      <path d="M9 20v-4" />
+      <path d="M14 20v-9" />
+      <path d="M19 20V5" />
+    </>
+  ),
+});
