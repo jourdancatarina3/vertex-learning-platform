@@ -6,6 +6,8 @@ export default defineCliConfig({
     dataset: process.env.SANITY_STUDIO_DATASET,
   },
   deployment: {
+    // Printed by the first `sanity deploy`; keeps later deploys non-interactive.
+    appId: process.env.SANITY_STUDIO_APP_ID,
     autoUpdates: true,
   },
   schemaExtraction: {
