@@ -35,11 +35,22 @@ export function Input({ leadingIcon, trailing, className, ...props }: InputProps
   );
 }
 
-export function Kbd({ className, ...props }: ComponentProps<"kbd">) {
+const kbdSizeClasses = {
+  sm: "h-6 gap-1 rounded-xs border-neutral-200 bg-neutral-50 px-2 text-small",
+  /** Hero search. */
+  lg: "h-11 min-w-16 justify-center gap-1.5 rounded-sm border-line bg-white/60 px-3 text-[16px] leading-none",
+} as const;
+
+export function Kbd({
+  size = "sm",
+  className,
+  ...props
+}: ComponentProps<"kbd"> & { size?: keyof typeof kbdSizeClasses }) {
   return (
     <kbd
       className={cn(
-        "inline-flex h-6 shrink-0 items-center gap-1 rounded-xs border border-neutral-200 bg-neutral-50 px-2 font-sans text-small font-medium text-neutral-700",
+        "inline-flex shrink-0 items-center border font-sans font-medium text-neutral-700",
+        kbdSizeClasses[size],
         className,
       )}
       {...props}
