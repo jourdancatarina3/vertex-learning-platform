@@ -1,0 +1,31 @@
+{
+  "name": "vertex-studio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "sanity dev",
+    "build": "sanity build",
+    "deploy": "sanity deploy",
+    "deploy-schema": "sanity schemas deploy",
+    "typegen": "sanity schemas extract --enforce-required-fields && sanity typegen generate",
+    "seed": "sanity exec seed/seed.ts --with-user-token",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "@sanity/icons": "^5.4.1",
+    "@sanity/vision": "^6.28.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^6.28.0",
+    "styled-components": "^6.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "typescript": "^5.9.3"
+  }
+}
