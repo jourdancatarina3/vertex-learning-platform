@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { CourseTile } from "@/components/cards/course-tile";
 import { Button } from "@/components/ui/button";
 import { ArrowRightIcon, StarIcon } from "@/components/ui/icons";
-import { formatDuration, getCourses } from "@/lib/courses";
+import { getCourses } from "@/lib/courses";
+import { formatDuration } from "@/lib/format";
 import { FooterBars } from "./_components/footer-bars";
 import { HeroSearch } from "./_components/hero-search";
 

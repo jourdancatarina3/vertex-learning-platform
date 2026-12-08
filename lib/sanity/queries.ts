@@ -1,0 +1,121 @@
+import { defineQuery } from "next-sanity";
+
+/*
+ * All GROQ for the web app. Filters use indexed fields (`_type`, `slug.current`,
+ * `_ref`); references are only resolved in projections. Run `npm run typegen`
+ * in `studio/` after editing to refresh `sanity.types.ts`.
+ */
+
+const imageFields = /* groq */ `
+  alt,
+  hotspot,
+  crop,
+  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }
+`;
+
+const courseSummaryFields = /* groq */ `
+  _id,
+  title,
+  "slug": slug.current,
+  summary,
+  level,
+  price,
+  isPopular,
+  "icon": { "src": icon.asset->url, "alt": icon.alt },
+  "category": category->{ title, "slug": slug.current },
+  "moduleCount": count(modules),
+  "lessonCount": count(modules[].lessons[]),
+  "durationSeconds": math::sum(modules[].lessons[]->durationSeconds)
+`;
+
+const instructorCardFields = /* groq */ `
+  _id,
+  name,
+  "slug": slug.current,
+  expertise,
+  photo { ${imageFields} }
+`;
+
+/** Lessons as listed in a course outline; numbering is derived in `lib/outline.ts`. */
+const outlineFields = /* groq */ `
+  _key,
+  title,
+  summary,
+  "lessons": lessons[]->{ _id, title, "slug": slug.current, durationSeconds, isFreePreview }
+`;
+
+const catalogOrder = /* groq */ `order(coalesce(isPopular, false) desc, _createdAt asc)`;
+
+export const COURSES_QUERY = defineQuery(/* groq */ `
+  *[_type == "course" && defined(slug.current)] | ${catalogOrder} {
+    ${courseSummaryFields}
+  }
+`);
+
+export const COURSE_QUERY = defineQuery(/* groq */ `
+  *[_type == "course" && slug.current == $slug][0]{
+    ${courseSummaryFields},
+    studentCount,
+    coverImage { ${imageFields} },
+    learningOutcomes[]{ _key, icon, title, description },
+    "instructor": instructor->{ ${instructorCardFields} },
+    "modules": modules[]{ ${outlineFields} }
+  }
+`);
+
+export const COURSE_SLUGS_QUERY = defineQuery(/* groq */ `
+  *[_type == "course" && defined(slug.current)]{ "slug": slug.current }
+`);
+
+/** A lesson and its course, derived by reverse reference (lessons don't store their course). */
+export const LESSON_QUERY = defineQuery(/* groq */ `
+  *[_type == "lesson" && slug.current == $slug][0]{
+    _id,
+    title,
+    "slug": slug.current,
+    videoUrl,
+    durationSeconds,
+    isFreePreview,
+    studentCount,
+    poster { ${imageFields} },
+    keyPoints,
+    notes,
+    proTip,
+    resources[]{ _key, type, title, description, url },
+    "course": *[_type == "course" && references(^._id)][0]{
+      _id,
+      title,
+      "slug": slug.current,
+      "icon": { "src": icon.asset->url, "alt": icon.alt },
+      "instructor": instructor->{ ${instructorCardFields} },
+      "modules": modules[]{ ${outlineFields} }
+    }
+  }
+`);
+
+export const LESSON_SLUGS_QUERY = defineQuery(/* groq */ `
+  *[_type == "lesson" && defined(slug.current)]{ "slug": slug.current }
+`);
+
+export const INSTRUCTOR_QUERY = defineQuery(/* groq */ `
+  *[_type == "instructor" && slug.current == $slug][0]{
+    ${instructorCardFields},
+    bio,
+    "courses": *[_type == "course" && instructor._ref == ^._id && defined(slug.current)] | ${catalogOrder} {
+      ${courseSummaryFields}
+    }
+  }
+`);
+
+export const INSTRUCTOR_SLUGS_QUERY = defineQuery(/* groq */ `
+  *[_type == "instructor" && defined(slug.current)]{ "slug": slug.current }
+`);
+
+export const CATEGORIES_QUERY = defineQuery(/* groq */ `
+  *[_type == "category" && defined(slug.current)] | order(title asc){
+    _id,
+    title,
+    "slug": slug.current,
+    description
+  }
+`);
