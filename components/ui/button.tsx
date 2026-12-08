@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export type ButtonVariant = "primary" | "secondary" | "tertiary" | "text";
-export type ButtonSize = "md" | "lg";
+export type ButtonSize = "md" | "lg" | "xl";
 
 /*
  * Spec: height 44px (default), padding 0 16px (lg) / 0 12px (md), radius 12px,
@@ -12,7 +12,7 @@ export type ButtonSize = "md" | "lg";
  * Disabled styles key off `data-disabled`, set for buttons and links alike.
  */
 const base =
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap transition-colors duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 data-disabled:cursor-not-allowed";
+  "inline-flex shrink-0 items-center justify-center rounded-md font-medium whitespace-nowrap transition-colors duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 data-disabled:cursor-not-allowed";
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
@@ -25,8 +25,10 @@ const variantClasses: Record<ButtonVariant, string> = {
 };
 
 const sizeClasses: Record<ButtonSize, { box: string; padding: string }> = {
-  md: { box: "h-10 text-body", padding: "px-3" },
-  lg: { box: "h-11 text-body-lg", padding: "px-4" },
+  md: { box: "h-10 gap-2 text-body", padding: "px-3" },
+  lg: { box: "h-11 gap-2 text-body-lg", padding: "px-4" },
+  /** Hero call to action. */
+  xl: { box: "h-15 gap-3 text-[18px] leading-6", padding: "px-6" },
 };
 
 export function buttonClassName({
