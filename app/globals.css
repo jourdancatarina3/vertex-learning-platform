@@ -1,3 +1,5 @@
+/* Clerk's component styles go in the `clerk` layer (ClerkProvider cssLayerName), so utilities override them. */
+@layer theme, base, clerk, components, utilities;
 @import "tailwindcss";
 
 /*
