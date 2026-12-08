@@ -1,13 +1,21 @@
-/*
- * Course summaries for the catalog surfaces (home "All Courses").
- *
- * Placeholder data until Sanity is wired: the shape follows the course model
- * in AGENTS.md §8, so only `getCourses()` changes to a GROQ fetch later
- * (icon → image URL, moduleCount → count(modules), duration → sum of lessons).
- */
+import "server-only";
+
+import { numberOutline } from "@/lib/outline";
+import { fetchPublished } from "@/lib/sanity/live";
+import { COURSE_QUERY, COURSE_SLUGS_QUERY, COURSES_QUERY } from "@/lib/sanity/queries";
+import type { COURSES_QUERY_RESULT } from "@/sanity.types";
 
 export type CourseLevel = "Beginner" | "Intermediate" | "Advanced";
 
+type CourseSummaryResult = COURSES_QUERY_RESULT[number];
+
+const LEVEL_LABELS = {
+  beginner: "Beginner",
+  intermediate: "Intermediate",
+  advanced: "Advanced",
+} as const satisfies Record<CourseSummaryResult["level"], CourseLevel>;
+
+/** Course card data for the home page, catalog and instructor pages. */
 export type CourseSummary = {
   slug: string;
   title: string;
@@ -16,46 +24,53 @@ export type CourseSummary = {
   level: CourseLevel;
   durationMinutes: number;
   moduleCount: number;
+  lessonCount: number;
+  price: number;
+  isPopular: boolean;
+  category: { title: string; slug: string };
 };
 
-const courses: CourseSummary[] = [
-  {
-    slug: "nextjs-for-production",
-    title: "Next.js for Production",
-    summary: "Build scalable, high-performance web applications with Next.js.",
-    icon: { src: "/courses/nextjs.svg", alt: "Next.js icon" },
-    level: "Intermediate",
-    durationMinutes: 18 * 60 + 24,
-    moduleCount: 12,
-  },
-  {
-    slug: "docker-essentials",
-    title: "Docker Essentials",
-    summary: "Containerize applications and streamline your development workflow.",
-    icon: { src: "/courses/docker.svg", alt: "Docker icon" },
-    level: "Beginner",
-    durationMinutes: 10 * 60 + 12,
-    moduleCount: 8,
-  },
-  {
-    slug: "typescript-deep-dive",
-    title: "TypeScript Deep Dive",
-    summary: "Go beyond the basics and write safer, more expressive code.",
-    icon: { src: "/courses/typescript.svg", alt: "TypeScript icon" },
-    level: "Intermediate",
-    durationMinutes: 14 * 60 + 36,
-    moduleCount: 10,
-  },
-];
-
-export async function getCourses(): Promise<CourseSummary[]> {
-  return courses;
+/** Returns null for a course without an icon asset (only possible via import; the Studio requires it). */
+export function toCourseSummary(course: CourseSummaryResult): CourseSummary | null {
+  if (!course.icon.src) return null;
+  return {
+    slug: course.slug,
+    title: course.title,
+    summary: course.summary,
+    icon: { src: course.icon.src, alt: course.icon.alt },
+    level: LEVEL_LABELS[course.level],
+    durationMinutes: Math.round((course.durationSeconds ?? 0) / 60),
+    moduleCount: course.moduleCount,
+    lessonCount: course.lessonCount,
+    price: course.price,
+    isPopular: course.isPopular ?? false,
+    category: course.category,
+  };
 }
 
-/** 1104 → "18h 24m", 45 → "45m", 120 → "2h". */
-export function formatDuration(minutes: number): string {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  if (h === 0) return `${m}m`;
-  return m === 0 ? `${h}h` : `${h}h ${m}m`;
+/** All published courses, popular first, then in creation order. */
+export async function getCourses(): Promise<CourseSummary[]> {
+  const courses = await fetchPublished(COURSES_QUERY);
+  return courses.flatMap((course) => toCourseSummary(course) ?? []);
+}
+
+/** A course with its instructor, outcomes and numbered outline, or null. */
+export async function getCourse(slug: string) {
+  const course = await fetchPublished(COURSE_QUERY, { slug });
+  if (!course) return null;
+  return {
+    ...course,
+    level: LEVEL_LABELS[course.level],
+    isPopular: course.isPopular ?? false,
+    durationMinutes: Math.round((course.durationSeconds ?? 0) / 60),
+    learningOutcomes: course.learningOutcomes ?? [],
+    modules: numberOutline(course.modules ?? []),
+  };
+}
+
+export type CourseDetail = NonNullable<Awaited<ReturnType<typeof getCourse>>>;
+
+/** For `generateStaticParams`. */
+export async function getCourseSlugs() {
+  return fetchPublished(COURSE_SLUGS_QUERY);
 }
