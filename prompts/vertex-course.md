@@ -192,3 +192,43 @@ If the strip needs the footer bars positioned differently, `FooterBars` gets onl
 6. In Studio, edit the course summary and publish. The open page updates without a reload.
 7. Narrow to about 375 px: the hero stacks, outcomes go to one column, the progress strip stacks, and nothing scrolls sideways.
 8. Open http://localhost:3000/courses/nope: 404.
+
+## Implementation notes (added after building)
+
+**Calibration.** I checked this with headless Chrome at 1024 px, swapping the mockup's copy into the rendered DOM for the measurement only. That made a one-line title, the mockup's outcomes and the module titles directly comparable.
+
+Our header line is 9 px lower than the mockup's (96 vs 87). That comes from the shared shell and is unchanged. After allowing for it, every element top is within 0 to 2 px of the mockup: breadcrumb, image, pill, title, summary, meta row, CTAs, outcomes panel, cards, "Course Content", list, and the 60 px row pitch.
+
+**Sizes after calibration.** These are width-fitted, because the mockup's face is narrower than Inter, as on the home page:
+- Title Playfair 45 / 56 medium. Summary 16.5 / 31. Meta 12 px.
+- Section headings 20.5 px. Outcome title 17 px, description 14 / 25.
+- Module title 14 px, summary 12 px, duration 12.5 px.
+- Show all 14 px, progress labels 12 / 13.5 px.
+- Buttons use the new `cta` size (52 px, 15 px text), not the 16 px first planned.
+
+**Deviations and refinements:**
+- The outcome grid goes to 2 columns at `lg` (1024), not `md`. At 768 the cards were about 300 px wide and the copy wrapped every 2 to 3 words.
+- Lesson durations line up with the module duration column, not the chevron edge.
+- Positioned elements paint in DOM order, so the footer bars covered the bottom of the module list. The outline wrapper is now `relative z-10`, which also keeps the straddling "Show all" button clickable over the strip's top padding.
+- The Free preview badge is `whitespace-nowrap`, because on mobile it broke inside the label.
+- Token orange instead of the mockup's coral, and a 12 px button radius, as on the home page.
+
+**Verified behavior:**
+- Through the DevTools protocol on `/courses/nextjs-app-router-in-depth`:
+  - The meta row reads "Intermediate · 1h 59m · 4 modules · 18.2k students", and the modules read 20m, 33m, 33m and 34m.
+  - The headings are H1, H2, H3×4, H2.
+  - Both CTAs point to `/lessons/nextjs-app-router-in-depth-file-system-routing`, and the progress bar reports `aria-valuenow=0`.
+  - Bookmark `aria-pressed` cycles false → true → false.
+  - Opening module 1 lists 1.1 to 1.3 with "Free preview" on 1.1, linking to `/lessons/<slug>`.
+- With the threshold temporarily set to 2 (since reverted to 6):
+  - "Show all 4 modules" straddles the list's bottom border, 6.5 px above the strip, matching the mockup.
+  - Its lower half receives clicks.
+  - Clicking it shows all 4 modules, sets `aria-expanded="true"`, and changes the label to "Show fewer modules".
+- `/courses/does-not-exist` → 404. The course `<title>` is "<Course> · Vertex".
+- No horizontal overflow at 375, 640, 768, 1024 or 1440 px.
+
+**Check results:**
+- `tsc --noEmit` exit 0.
+- `eslint` exit 0.
+- `next build` exit 0. `/courses/[slug]` ◐ is prerendered for all 10 seeded slugs, with a 1y revalidate driven by Live events.
+- Token scan: the read token's value and name each appear in 0 files under `.next/static`.
