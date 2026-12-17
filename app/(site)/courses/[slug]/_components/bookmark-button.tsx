@@ -1,18 +1,32 @@
 "use client";
 
+import posthog from "posthog-js";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { BookmarkIcon } from "@/components/ui/icons";
 
 /** Presentational: bookmarks have no backend, so the state resets on reload. */
-export function BookmarkButton({ className }: { className?: string }) {
+export function BookmarkButton({
+  className,
+  courseSlug,
+}: {
+  className?: string;
+  courseSlug?: string;
+}) {
   const [bookmarked, setBookmarked] = useState(false);
   return (
     <Button
       variant="tertiary"
       size="cta"
       aria-pressed={bookmarked}
-      onClick={() => setBookmarked((value) => !value)}
+      onClick={() => {
+        const next = !bookmarked;
+        setBookmarked(next);
+        posthog.capture("course_bookmark_toggled", {
+          course_slug: courseSlug,
+          bookmarked: next,
+        });
+      }}
       className={className}
       leadingIcon={
         <BookmarkIcon

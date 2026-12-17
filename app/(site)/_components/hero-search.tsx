@@ -1,6 +1,7 @@
 "use client";
 
 import Form from "next/form";
+import posthog from "posthog-js";
 import { useEffect, useRef } from "react";
 import { SearchIcon } from "@/components/ui/icons";
 import { Kbd } from "@/components/ui/input";
@@ -25,6 +26,11 @@ export function HeroSearch({ className }: { className?: string }) {
     <Form
       action="/search"
       role="search"
+      onSubmit={() => {
+        posthog.capture("search_submitted", {
+          query_length: inputRef.current?.value.trim().length ?? 0,
+        });
+      }}
       className={cn(
         "flex h-16 items-center gap-3 rounded-lg border border-line bg-white/60 pr-4 pl-4 shadow-sm transition-colors focus-within:border-primary-400 sm:h-21 sm:gap-3.5 sm:pr-5.5 sm:pl-5.5",
         className,

@@ -149,7 +149,7 @@ export function CourseHero({ course, duration, cta, className }: CourseHeroProps
           >
             {cta.label}
           </Button>
-          <BookmarkButton className="max-[400px]:w-full" />
+          <BookmarkButton className="max-[400px]:w-full" courseSlug={course.slug} />
         </div>
       </div>
     </section>
