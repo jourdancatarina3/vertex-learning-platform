@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { CourseTile } from "@/components/cards/course-tile";
+import { CourseGrid } from "@/components/cards/course-grid";
 import { Button } from "@/components/ui/button";
 import { ArrowRightIcon, StarIcon } from "@/components/ui/icons";
 import { getCourses } from "@/lib/courses";
-import { formatDuration } from "@/lib/format";
 import { FooterBars } from "./_components/footer-bars";
 import { HeroSearch } from "./_components/hero-search";
 
@@ -62,21 +61,7 @@ export default async function HomePage() {
             View all courses
           </Button>
         </div>
-        <ul className="mt-5.5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {courses.map((course) => (
-            <li key={course.slug}>
-              <CourseTile
-                href={`/courses/${course.slug}`}
-                title={course.title}
-                summary={course.summary}
-                icon={course.icon}
-                level={course.level}
-                duration={formatDuration(course.durationMinutes)}
-                moduleCount={course.moduleCount}
-              />
-            </li>
-          ))}
-        </ul>
+        <CourseGrid courses={courses} className="mt-5.5" />
       </section>
 
       <div className="mt-[62px] mb-9 flex items-center gap-5 px-5 sm:gap-8 sm:pr-14 sm:pl-13">

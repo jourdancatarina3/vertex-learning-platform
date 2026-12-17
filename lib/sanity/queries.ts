@@ -67,6 +67,7 @@ export const COURSE_QUERY = defineQuery(/* groq */ `
   *[_type == "course" && slug.current == $slug][0]{
     ${courseSummaryFields},
     studentCount,
+    "logo": icon{ alt, "url": asset->url },
     coverImage { ${imageFields} },
     learningOutcomes[]{ _key, icon, title, description },
     "instructor": instructor->{ ${instructorCardFields} },

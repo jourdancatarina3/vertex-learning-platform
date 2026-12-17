@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export type ButtonVariant = "primary" | "secondary" | "tertiary" | "text";
-export type ButtonSize = "md" | "lg" | "xl";
+export type ButtonSize = "md" | "lg" | "cta" | "xl";
 
 /*
  * Spec: height 44px (default), padding 0 16px (lg) / 0 12px (md), radius 12px,
@@ -27,6 +27,8 @@ const variantClasses: Record<ButtonVariant, string> = {
 const sizeClasses: Record<ButtonSize, { box: string; padding: string }> = {
   md: { box: "h-10 gap-2 text-body", padding: "px-3" },
   lg: { box: "h-11 gap-2 text-body-lg", padding: "px-4" },
+  /** Course page calls to action (53px tall). */
+  cta: { box: "h-13 gap-3 text-[15px] leading-6", padding: "px-5.5" },
   /** Hero call to action. */
   xl: { box: "h-15 gap-3 text-[18px] leading-6", padding: "px-6" },
 };
