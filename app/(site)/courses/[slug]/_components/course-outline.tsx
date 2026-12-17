@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import posthog from "posthog-js";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { ChevronDownIcon, PlayCircleIcon } from "@/components/ui/icons";
@@ -58,7 +59,16 @@ function ModuleRow({
           )}
         />
       )}
-      <details className="group">
+      <details
+        className="group"
+        onToggle={(event) => {
+          posthog.capture("course_module_toggled", {
+            module_number: courseModule.number,
+            lesson_count: courseModule.lessons.length,
+            opened: event.currentTarget.open,
+          });
+        }}
+      >
         <summary
           className={cn(
             "relative flex cursor-pointer list-none items-center gap-3 rounded-md py-2.5 pr-4 pl-5 sm:gap-6.5 sm:pr-7 sm:pl-5.25 [&::-webkit-details-marker]:hidden",
@@ -90,6 +100,14 @@ function ModuleRow({
             <li key={lesson.id}>
               <Link
                 href={lesson.href}
+                onClick={() => {
+                  posthog.capture("lesson_clicked", {
+                    lesson_id: lesson.id,
+                    lesson_number: lesson.number,
+                    module_number: courseModule.number,
+                    free_preview: lesson.freePreview,
+                  });
+                }}
                 className={cn(
                   "group/lesson flex items-center gap-3 rounded-sm py-2 text-[13.5px] leading-5",
                   focusRing,
@@ -145,7 +163,14 @@ export function CourseOutline({
           type="button"
           aria-expanded={showAll}
           aria-controls="course-modules"
-          onClick={() => setShowAll((value) => !value)}
+          onClick={() => {
+            const next = !showAll;
+            setShowAll(next);
+            posthog.capture("course_modules_toggled", {
+              expanded: next,
+              module_count: modules.length,
+            });
+          }}
           className={cn(
             "absolute bottom-0 left-1/2 inline-flex h-[43px] -translate-x-1/2 translate-y-1/2 items-center gap-5.5 rounded-sm border border-line bg-canvas px-6 text-[14px] font-medium whitespace-nowrap text-neutral-900 transition-colors hover:bg-white",
             focusRing,
