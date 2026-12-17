@@ -19,7 +19,7 @@ export async function getLesson(slug: string) {
 
   return {
     ...lesson,
-    isFreePreview: lesson.isFreePreview ?? false,
+    freePreview: lesson.freePreview ?? false,
     keyPoints: lesson.keyPoints ?? [],
     resources: lesson.resources ?? [],
     course,
