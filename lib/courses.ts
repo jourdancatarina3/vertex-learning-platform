@@ -1,6 +1,7 @@
 import "server-only";
 
 import { numberOutline } from "@/lib/outline";
+import { postHogLog } from "@/lib/posthog-logs";
 import { fetchPublished } from "@/lib/sanity/live";
 import { COURSE_QUERY, COURSE_SLUGS_QUERY, COURSES_QUERY } from "@/lib/sanity/queries";
 import type { COURSES_QUERY_RESULT } from "@/sanity.types";
@@ -51,13 +52,21 @@ export function toCourseSummary(course: CourseSummaryResult): CourseSummary | nu
 /** All published courses, popular first, then in creation order. */
 export async function getCourses(): Promise<CourseSummary[]> {
   const courses = await fetchPublished(COURSES_QUERY);
-  return courses.flatMap((course) => toCourseSummary(course) ?? []);
+  const summaries = courses.flatMap((course) => toCourseSummary(course) ?? []);
+  postHogLog("info", "course catalog loaded", {
+    course_count: summaries.length,
+    skipped_count: courses.length - summaries.length,
+  });
+  return summaries;
 }
 
 /** A course with its instructor, outcomes and numbered outline, or null. */
 export async function getCourse(slug: string) {
   const course = await fetchPublished(COURSE_QUERY, { slug });
-  if (!course) return null;
+  if (!course) {
+    postHogLog("warn", "course not found", { course_slug: slug });
+    return null;
+  }
   return {
     ...course,
     level: LEVEL_LABELS[course.level],
