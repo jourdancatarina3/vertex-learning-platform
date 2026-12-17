@@ -14,3 +14,12 @@ export function formatTimestamp(totalSeconds: number): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
 }
+
+/** 940 → "940", 2100 → "2.1k", 18240 → "18.2k", 1250000 → "1.3M". For display counts. */
+export function formatCount(n: number): string {
+  const compact = (value: number, suffix: string) =>
+    `${Number(value.toFixed(1)).toString()}${suffix}`;
+  if (n >= 999_950) return compact(n / 1_000_000, "M");
+  if (n >= 1000) return compact(n / 1000, "k");
+  return String(n);
+}
