@@ -784,10 +784,10 @@
     "query": "cross site scripting xss explained prevention"
   },
   "practical-web-security-sql-injection": {
-    "id": "AOXMDbc11AE",
-    "title": "How Do Parameterized Queries Prevent SQL Injection?",
-    "channel": "Server Logic Simplified",
-    "duration": 254,
+    "id": "_jKylhJtPmI",
+    "title": "Hacking Websites with SQL Injection - Computerphile",
+    "channel": "Computerphile",
+    "duration": 539,
     "query": "sql injection explained prevention parameterized queries"
   },
   "practical-web-security-csrf": {
