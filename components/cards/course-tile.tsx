@@ -35,7 +35,7 @@ export function CourseTile({
       )}
     >
       <div className="flex flex-1 flex-col px-6.5 pt-8 pb-11.75">
-        <Image src={icon.src} alt={icon.alt} width={74} height={74} className="size-18.5" />
+        <Image src={icon.src} alt={icon.alt} width={74} height={74} className="size-18.5 object-cover" />
         <h3 className="mt-6.5 font-display text-[21px] leading-7.5 font-medium text-neutral-900">
           {title}
         </h3>
