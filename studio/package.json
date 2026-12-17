@@ -8,8 +8,8 @@
     "build": "sanity build",
     "deploy": "sanity deploy",
     "deploy-schema": "sanity schemas deploy",
-    "typegen": "sanity schemas extract --enforce-required-fields && sanity typegen generate",
-    "seed": "sanity exec seed/seed.ts --with-user-token",
+    "typegen": "sanity schemas extract --enforce-required-fields --force && sanity typegen generate",
+    "seed": "sanity dataset import scripts/seed/seed.ndjson --replace --allow-failing-assets",
     "typecheck": "tsc --noEmit"
   },
   "engines": {
