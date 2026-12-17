@@ -13,6 +13,14 @@ const OUTCOME_ICONS = [
   {title: 'Lock', value: 'lock'},
   {title: 'Eye', value: 'eye'},
   {title: 'Folder', value: 'folder'},
+  {title: 'Layers', value: 'layers'},
+  {title: 'Workflow', value: 'workflow'},
+  {title: 'Gauge', value: 'gauge'},
+  {title: 'Rocket', value: 'rocket'},
+  {title: 'Sparkles', value: 'sparkles'},
+  {title: 'Shield', value: 'shield'},
+  {title: 'Puzzle', value: 'puzzle'},
+  {title: 'Code', value: 'code'},
 ]
 
 /** One item in a course's "What you'll learn" section. */
