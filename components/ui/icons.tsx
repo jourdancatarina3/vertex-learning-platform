@@ -305,3 +305,94 @@ export const SignalIcon = createIcon("SignalIcon", {
     </>
   ),
 });
+
+/* Course page glyphs: student count and learning-outcome icons. */
+
+export const UsersIcon = createIcon("UsersIcon", {
+  outline: (
+    <>
+      <circle cx="9" cy="7" r="4" />
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+    </>
+  ),
+});
+
+/** Three stacked diamonds. */
+export const LayersIcon = createIcon("LayersIcon", {
+  outline: (
+    <>
+      <path d="m12 3 9.5 5-9.5 5-9.5-5Z" />
+      <path d="m2.5 12.5 9.5 5 9.5-5" />
+      <path d="m2.5 17 9.5 5 9.5-5" />
+    </>
+  ),
+});
+
+/** Two boxes joined by an elbow connector. */
+export const WorkflowIcon = createIcon("WorkflowIcon", {
+  outline: (
+    <>
+      <rect x="3" y="3" width="8" height="8" rx="2" />
+      <rect x="13" y="13" width="8" height="8" rx="2" />
+      <path d="M7 11v4a2 2 0 0 0 2 2h4" />
+    </>
+  ),
+});
+
+/** Speedometer: an open dial with a needle. */
+export const GaugeIcon = createIcon("GaugeIcon", {
+  outline: (
+    <>
+      <path d="M5.64 18.36a9 9 0 1 1 12.72 0" />
+      <path d="m12 14 3.5-4.5" />
+      <circle cx="12" cy="14" r="1.5" />
+      <path d="M12 5v1.5" />
+      <path d="M5.5 11.5H7" />
+      <path d="M17 11.5h1.5" />
+    </>
+  ),
+});
+
+export const RocketIcon = createIcon("RocketIcon", {
+  outline: (
+    <>
+      <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09Z" />
+      <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z" />
+      <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
+      <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+    </>
+  ),
+});
+
+export const SparklesIcon = createIcon("SparklesIcon", {
+  outline: (
+    <>
+      <path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.13 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0Z" />
+      <path d="M20 3v4" />
+      <path d="M22 5h-4" />
+    </>
+  ),
+});
+
+export const ShieldIcon = createIcon("ShieldIcon", {
+  outline: (
+    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1Z" />
+  ),
+});
+
+export const PuzzleIcon = createIcon("PuzzleIcon", {
+  outline: (
+    <path d="M19.44 7.85c-.05.32.06.65.29.88l1.57 1.57c.94.94.94 2.47 0 3.41l-1.61 1.61a.98.98 0 0 1-.84.28c-.47-.07-.8-.48-.97-.93a2.5 2.5 0 1 0-3.21 3.21c.45.17.86.5.93.97a.98.98 0 0 1-.28.84l-1.61 1.61c-.94.94-2.47.94-3.41 0l-1.57-1.57a1.03 1.03 0 0 0-.88-.29c-.49.07-.84.5-1.02.97a2.5 2.5 0 1 1-3.24-3.24c.46-.18.89-.53.97-1.02a1.03 1.03 0 0 0-.29-.88l-1.57-1.57c-.94-.94-.94-2.47 0-3.41L4.23 8.77c.24-.24.58-.35.92-.3.51.08.88.53 1.07 1.01a2.5 2.5 0 1 0 3.26-3.26c-.48-.2-.93-.56-1.01-1.07-.05-.34.06-.68.3-.92L10.3 2.7c.94-.94 2.47-.94 3.41 0l1.57 1.57c.23.23.56.34.88.29.49-.07.84-.5 1.02-.97a2.5 2.5 0 1 1 3.24 3.24c-.46.18-.89.53-.97 1.02Z" />
+  ),
+});
+
+export const CodeIcon = createIcon("CodeIcon", {
+  outline: (
+    <>
+      <path d="m16 18 6-6-6-6" />
+      <path d="m8 6-6 6 6 6" />
+    </>
+  ),
+});
