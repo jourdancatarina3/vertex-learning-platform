@@ -77,7 +77,7 @@ export const lesson = defineType({
       validation: (rule) => rule.uri({scheme: ['https']}).custom(validateVideoUrl),
     }),
     defineField({
-      name: 'poster',
+      name: 'thumbnail',
       type: 'image',
       group: 'video',
       description: 'Thumbnail shown on lesson cards and before playback.',
@@ -92,7 +92,7 @@ export const lesson = defineType({
       ],
     }),
     defineField({
-      name: 'durationSeconds',
+      name: 'duration',
       title: 'Duration (seconds)',
       type: 'number',
       group: 'video',
@@ -100,7 +100,7 @@ export const lesson = defineType({
       validation: (rule) => rule.required().integer().min(1),
     }),
     defineField({
-      name: 'isFreePreview',
+      name: 'freePreview',
       title: 'Free preview',
       type: 'boolean',
       group: 'video',
@@ -137,14 +137,14 @@ export const lesson = defineType({
   preview: {
     select: {
       title: 'title',
-      durationSeconds: 'durationSeconds',
-      isFreePreview: 'isFreePreview',
-      media: 'poster',
+      duration: 'duration',
+      freePreview: 'freePreview',
+      media: 'thumbnail',
     },
-    prepare({title, durationSeconds, isFreePreview, media}) {
+    prepare({title, duration, freePreview, media}) {
       const parts = [
-        typeof durationSeconds === 'number' ? formatTimestamp(durationSeconds) : null,
-        isFreePreview ? 'Free preview' : null,
+        typeof duration === 'number' ? formatTimestamp(duration) : null,
+        freePreview ? 'Free preview' : null,
       ]
       return {title, subtitle: parts.filter(Boolean).join(' · '), media}
     },

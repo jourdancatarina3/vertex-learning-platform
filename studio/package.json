@@ -8,8 +8,9 @@
     "build": "sanity build",
     "deploy": "sanity deploy",
     "deploy-schema": "sanity schemas deploy",
-    "typegen": "sanity schemas extract --enforce-required-fields && sanity typegen generate",
-    "seed": "sanity exec seed/seed.ts --with-user-token",
+    "typegen": "sanity schemas extract --enforce-required-fields --force && sanity typegen generate",
+    "seed": "sanity dataset import scripts/seed/seed.ndjson --replace --allow-failing-assets",
+    "seed:check": "sanity exec scripts/seed/check.ts --with-user-token",
     "typecheck": "tsc --noEmit"
   },
   "engines": {
@@ -17,10 +18,10 @@
   },
   "dependencies": {
     "@sanity/icons": "^5.4.1",
-    "@sanity/vision": "^6.28.0",
+    "@sanity/vision": "^6.28.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sanity": "^6.28.0",
+    "sanity": "^6.28.2",
     "styled-components": "^6.7.0"
   },
   "devDependencies": {

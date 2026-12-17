@@ -1,5 +1,5 @@
 import {UserIcon} from '@sanity/icons/User'
-import {defineField, defineType} from 'sanity'
+import {defineArrayMember, defineField, defineType} from 'sanity'
 
 export const instructor = defineType({
   name: 'instructor',
@@ -28,13 +28,21 @@ export const instructor = defineType({
     }),
     defineField({
       name: 'expertise',
-      type: 'string',
-      description: 'Short line shown under the name, e.g. "Senior frontend engineer · Next.js & React".',
-      validation: (rule) => rule.required().max(80),
+      type: 'array',
+      description: 'Topics this instructor teaches, e.g. "React", "Next.js".',
+      of: [defineArrayMember({type: 'string'})],
+      options: {layout: 'tags'},
+      validation: (rule) => [
+        rule.required().min(1).unique(),
+        rule.max(6).warning('Keep it to six topics or fewer.'),
+      ],
     }),
-    defineField({name: 'bio', type: 'text', rows: 5}),
+    defineField({name: 'bio', type: 'richText'}),
   ],
   preview: {
-    select: {title: 'name', subtitle: 'expertise', media: 'photo'},
+    select: {title: 'name', expertise: 'expertise', media: 'photo'},
+    prepare({title, expertise, media}) {
+      return {title, subtitle: Array.isArray(expertise) ? expertise.join(' · ') : undefined, media}
+    },
   },
 })

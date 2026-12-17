@@ -55,7 +55,8 @@ export const course = defineType({
       name: 'icon',
       type: 'image',
       group: 'overview',
-      description: 'Course logo shown on course tiles and search results. SVG or PNG, square.',
+      description:
+        'Course logo shown on course tiles and search results. SVG or PNG, square. Without one, a square crop of the cover image is shown.',
       options: {accept: 'image/svg+xml,image/png,image/webp'},
       fields: [
         defineField({
@@ -65,7 +66,6 @@ export const course = defineType({
           validation: (rule) => rule.required().warning('Describe the icon for screen readers.'),
         }),
       ],
-      validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'level',
@@ -125,7 +125,7 @@ export const course = defineType({
       validation: (rule) => rule.required().min(0).precision(2),
     }),
     defineField({
-      name: 'isPopular',
+      name: 'popular',
       title: 'Popular',
       type: 'boolean',
       group: 'marketing',
@@ -140,8 +140,8 @@ export const course = defineType({
     }),
   ],
   preview: {
-    select: {title: 'title', level: 'level', modules: 'modules', media: 'icon'},
-    prepare({title, level, modules, media}) {
+    select: {title: 'title', level: 'level', modules: 'modules', icon: 'icon', cover: 'coverImage'},
+    prepare({title, level, modules, icon, cover}) {
       const count = Array.isArray(modules) ? modules.length : 0
       const levelTitle = LEVELS.find((option) => option.value === level)?.title
       return {
@@ -149,7 +149,7 @@ export const course = defineType({
         subtitle: [levelTitle, `${count} ${count === 1 ? 'module' : 'modules'}`]
           .filter(Boolean)
           .join(' · '),
-        media,
+        media: icon?.asset ? icon : cover,
       }
     },
   },

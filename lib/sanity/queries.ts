@@ -13,6 +13,17 @@ const imageFields = /* groq */ `
   asset->{ _id, url, metadata { lqip, dimensions { width, height } } }
 `;
 
+/**
+ * The course logo, or the cover image for courses without one (tiles crop it square).
+ * Plain asset URLs only: `next.config.ts` remotePatterns reject query strings.
+ */
+const courseIconField = /* groq */ `
+  "icon": {
+    "src": coalesce(icon.asset->url, coverImage.asset->url),
+    "alt": coalesce(icon.alt, coverImage.alt, title)
+  }
+`;
+
 const courseSummaryFields = /* groq */ `
   _id,
   title,
@@ -20,12 +31,12 @@ const courseSummaryFields = /* groq */ `
   summary,
   level,
   price,
-  isPopular,
-  "icon": { "src": icon.asset->url, "alt": icon.alt },
+  popular,
+  ${courseIconField},
   "category": category->{ title, "slug": slug.current },
   "moduleCount": count(modules),
   "lessonCount": count(modules[].lessons[]),
-  "durationSeconds": math::sum(modules[].lessons[]->durationSeconds)
+  "durationSeconds": math::sum(modules[].lessons[]->duration)
 `;
 
 const instructorCardFields = /* groq */ `
@@ -41,10 +52,10 @@ const outlineFields = /* groq */ `
   _key,
   title,
   summary,
-  "lessons": lessons[]->{ _id, title, "slug": slug.current, durationSeconds, isFreePreview }
+  "lessons": lessons[]->{ _id, title, "slug": slug.current, duration, freePreview }
 `;
 
-const catalogOrder = /* groq */ `order(coalesce(isPopular, false) desc, _createdAt asc)`;
+const catalogOrder = /* groq */ `order(coalesce(popular, false) desc, _createdAt asc)`;
 
 export const COURSES_QUERY = defineQuery(/* groq */ `
   *[_type == "course" && defined(slug.current)] | ${catalogOrder} {
@@ -74,10 +85,10 @@ export const LESSON_QUERY = defineQuery(/* groq */ `
     title,
     "slug": slug.current,
     videoUrl,
-    durationSeconds,
-    isFreePreview,
+    duration,
+    freePreview,
     studentCount,
-    poster { ${imageFields} },
+    thumbnail { ${imageFields} },
     keyPoints,
     notes,
     proTip,
@@ -86,7 +97,7 @@ export const LESSON_QUERY = defineQuery(/* groq */ `
       _id,
       title,
       "slug": slug.current,
-      "icon": { "src": icon.asset->url, "alt": icon.alt },
+      ${courseIconField},
       "instructor": instructor->{ ${instructorCardFields} },
       "modules": modules[]{ ${outlineFields} }
     }

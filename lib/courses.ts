@@ -30,7 +30,7 @@ export type CourseSummary = {
   category: { title: string; slug: string };
 };
 
-/** Returns null for a course without an icon asset (only possible via import; the Studio requires it). */
+/** Returns null for a course with neither an icon nor a cover image. */
 export function toCourseSummary(course: CourseSummaryResult): CourseSummary | null {
   if (!course.icon.src) return null;
   return {
@@ -43,7 +43,7 @@ export function toCourseSummary(course: CourseSummaryResult): CourseSummary | nu
     moduleCount: course.moduleCount,
     lessonCount: course.lessonCount,
     price: course.price,
-    isPopular: course.isPopular ?? false,
+    isPopular: course.popular ?? false,
     category: course.category,
   };
 }
@@ -61,7 +61,7 @@ export async function getCourse(slug: string) {
   return {
     ...course,
     level: LEVEL_LABELS[course.level],
-    isPopular: course.isPopular ?? false,
+    isPopular: course.popular ?? false,
     durationMinutes: Math.round((course.durationSeconds ?? 0) / 60),
     learningOutcomes: course.learningOutcomes ?? [],
     modules: numberOutline(course.modules ?? []),
