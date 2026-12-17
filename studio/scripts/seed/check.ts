@@ -9,11 +9,12 @@
  * Run from studio/: npm run seed:check
  * Override the seed file with SEED_FILE=/path/to/seed.ndjson.
  */
-import {readFileSync} from 'node:fs'
-import {resolve} from 'node:path'
+import {existsSync, readFileSync} from 'node:fs'
+import {dirname, resolve} from 'node:path'
 import {getCliClient} from 'sanity/cli'
 
 type Ref = {_ref: string}
+type SeedImage = {_sanityAsset?: string; alt?: string}
 type SeedModule = {_key?: string; title?: string; lessons?: Ref[]}
 type SeedDoc = {
   _id: string
@@ -23,6 +24,7 @@ type SeedDoc = {
   duration?: unknown
   category?: Ref
   instructor?: Ref
+  icon?: SeedImage
   modules?: SeedModule[]
 }
 type VideoEntry = {duration?: number}
@@ -149,6 +151,22 @@ check(
   }),
 )
 
+// Local `image@file://./x.svg` assets resolve next to the seed file, as `sanity dataset import` does.
+check(
+  'file: every course has an icon with alt text',
+  courses.flatMap((course) => {
+    const asset = course.icon?._sanityAsset
+    if (!asset) return [`${course._id} has no icon`]
+    const problems: string[] = []
+    if (!course.icon?.alt?.trim()) problems.push(`${course._id} icon has no alt text`)
+    const local = asset.match(/^image@file:\/\/(.+)$/)?.[1]
+    if (local && !existsSync(resolve(dirname(seedFile), local))) {
+      problems.push(`${course._id} icon file not found: ${local}`)
+    }
+    return problems
+  }),
+)
+
 // ---------------------------------------------------------------- live checks
 
 const client = getCliClient({apiVersion: '2025-08-15'})
@@ -168,6 +186,7 @@ check('live: same content documents as the seed file', [
 
 type LiveCourse = {
   _id: string
+  iconUrl: string | null
   lessonRefs: number
   resolvedLessons: number
   duration: number | null
@@ -175,6 +194,7 @@ type LiveCourse = {
 }
 const liveCourses = await client.fetch<LiveCourse[]>(`*[_type == "course" && !(_id in path("drafts.**")) && !(_id in path("versions.**"))]{
   _id,
+  "iconUrl": icon.asset->url,
   "lessonRefs": count(modules[].lessons[]),
   "resolvedLessons": count(modules[].lessons[]->_id),
   "duration": math::sum(modules[].lessons[]->duration),
@@ -207,6 +227,11 @@ check(
     }
     return problems
   }),
+)
+
+check(
+  'live: every course icon resolves to an asset',
+  liveCourses.flatMap((course) => (course.iconUrl ? [] : [`${course._id} has no icon asset`])),
 )
 
 console.log(failures.length ? `\n${failures.length} check(s) failed.` : '\nAll checks passed.')
