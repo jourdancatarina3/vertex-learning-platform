@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ArrowRightIcon, ClockIcon, FileIcon, SignalIcon, UsersIcon } from "@/components/ui/icons";
@@ -17,12 +17,20 @@ type CourseHeroProps = {
   className?: string;
 };
 
-/** The cover image, or the course icon for courses without one. */
-function heroImage(course: CourseDetail) {
+type HeroImage =
+  | { kind: "logo"; src: string; alt: string }
+  | { kind: "cover"; src: string; alt: string; lqip?: string; position?: string };
+
+/** The course logo, else the cover photo, else nothing (a neutral tile). */
+function heroImage(course: CourseDetail): HeroImage | null {
+  if (course.logo?.url) {
+    return { kind: "logo", src: course.logo.url, alt: course.logo.alt };
+  }
   const cover = course.coverImage;
   if (cover?.asset?.url) {
     const hotspot = cover.hotspot;
     return {
+      kind: "cover",
       src: cover.asset.url,
       alt: cover.alt,
       lqip: cover.asset.metadata?.lqip ?? undefined,
@@ -30,10 +38,26 @@ function heroImage(course: CourseDetail) {
       position: hotspot ? `${hotspot.x * 100}% ${hotspot.y * 100}%` : undefined,
     };
   }
-  if (course.icon.src) {
-    return { src: course.icon.src, alt: course.icon.alt, lqip: undefined, position: undefined };
-  }
   return null;
+}
+
+/*
+ * Fills the box with the logo's own background so a square logo reads
+ * full-bleed in the portrait box (as in the mockup). The backdrop layer is the
+ * logo at 6× the box width, positioned so only its left-edge band shows: for
+ * a tiled logo that band is solid tile color at any box size. Under it, white
+ * fills the content box and a `line`-colored ring shows through the 1px
+ * padding, so logos with a transparent background sit on a bordered white
+ * card, while opaque tiles cover the ring entirely.
+ */
+function logoBackdrop(src: string): CSSProperties {
+  return {
+    backgroundImage: `url(${JSON.stringify(src)}), linear-gradient(#fff, #fff), linear-gradient(var(--color-line), var(--color-line))`,
+    backgroundSize: "600% auto, auto, auto",
+    backgroundPosition: "1.4% 50%, 0 0, 0 0",
+    backgroundRepeat: "no-repeat",
+    backgroundClip: "border-box, content-box, border-box",
+  };
 }
 
 function MetaItem({ icon, children }: { icon: ReactNode; children: ReactNode }) {
@@ -54,8 +78,24 @@ export function CourseHero({ course, duration, cta, className }: CourseHeroProps
       aria-labelledby="course-title"
       className={cn("flex flex-col gap-8 md:flex-row md:items-start md:gap-[60px]", className)}
     >
-      <div className="relative aspect-[4/3] max-h-[420px] w-full shrink-0 overflow-hidden rounded-md bg-neutral-900 md:aspect-auto md:h-[326px] md:w-[279px]">
-        {image ? (
+      <div
+        className={cn(
+          "relative aspect-[4/3] max-h-[420px] w-full shrink-0 overflow-hidden rounded-md md:aspect-auto md:h-[326px] md:w-[279px]",
+          image?.kind === "logo" ? "p-px" : image ? "bg-neutral-900" : "bg-neutral-100",
+        )}
+        style={image?.kind === "logo" ? logoBackdrop(image.src) : undefined}
+      >
+        {image?.kind === "logo" ? (
+          <Image
+            src={image.src}
+            alt={image.alt}
+            fill
+            priority
+            sizes="(min-width: 768px) 279px, 100vw"
+            className="object-contain"
+          />
+        ) : null}
+        {image?.kind === "cover" ? (
           <Image
             src={image.src}
             alt={image.alt}
