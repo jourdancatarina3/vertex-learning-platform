@@ -23,3 +23,8 @@ export function formatCount(n: number): string {
   if (n >= 1000) return compact(n / 1000, "k");
   return String(n);
 }
+
+/** A video length in seconds as whole minutes: 350 → "6m", 5280 → "1h 28m". Never below "1m". */
+export function formatLength(seconds: number): string {
+  return formatDuration(Math.max(1, Math.round(seconds / 60)));
+}
