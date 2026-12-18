@@ -396,3 +396,57 @@ export const CodeIcon = createIcon("CodeIcon", {
     </>
   ),
 });
+
+export const ArrowLeftIcon = createIcon("ArrowLeftIcon", {
+  outline: (
+    <>
+      <path d="M19 12H5" />
+      <path d="m11 6-6 6 6 6" />
+    </>
+  ),
+});
+
+/** Solid play triangle (inside the "Now playing" disc and the video poster). */
+export const PlayIcon = createIcon("PlayIcon", {
+  outline: <path d="M7 4.5v15a1 1 0 0 0 1.53.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5Z" />,
+  filled: (
+    <path
+      {...solid}
+      d="M7 4.5v15a1 1 0 0 0 1.53.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5Z"
+    />
+  ),
+});
+
+/** Pro tip. */
+export const LightbulbIcon = createIcon("LightbulbIcon", {
+  outline: (
+    <>
+      <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+      <path d="M9 18h6" />
+      <path d="M10 22h4" />
+      <path d="M12 2V1" />
+      <path d="m4.2 4.2-.7-.7" />
+      <path d="m19.8 4.2.7-.7" />
+    </>
+  ),
+});
+
+/** Repository resources. The GitHub mark, solid in both variants. */
+export const GithubIcon = createIcon("GithubIcon", {
+  outline: (
+    <path
+      {...solid}
+      d="M12 1.5a10.5 10.5 0 0 0-3.32 20.46c.53.1.72-.23.72-.5v-1.8c-2.92.64-3.54-1.4-3.54-1.4-.48-1.22-1.17-1.54-1.17-1.54-.95-.65.08-.64.08-.64 1.05.08 1.6 1.08 1.6 1.08.94 1.6 2.46 1.14 3.06.87.1-.68.37-1.14.66-1.4-2.33-.27-4.78-1.17-4.78-5.18 0-1.15.41-2.08 1.08-2.82-.1-.26-.47-1.33.1-2.78 0 0 .88-.28 2.89 1.08a10 10 0 0 1 5.25 0c2-1.36 2.88-1.08 2.88-1.08.58 1.45.21 2.52.1 2.78.68.74 1.09 1.67 1.09 2.82 0 4.02-2.46 4.9-4.8 5.16.38.33.72.97.72 1.96v2.9c0 .28.19.61.73.5A10.5 10.5 0 0 0 12 1.5Z"
+    />
+  ),
+});
+
+/** Plain link resources. */
+export const LinkIcon = createIcon("LinkIcon", {
+  outline: (
+    <>
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+    </>
+  ),
+});
