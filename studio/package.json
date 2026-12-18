@@ -11,7 +11,8 @@
     "typegen": "sanity schemas extract --enforce-required-fields --force && sanity typegen generate",
     "seed": "sanity dataset import scripts/seed/seed.ndjson --replace --allow-failing-assets",
     "seed:check": "sanity exec scripts/seed/check.ts --with-user-token",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "context:push": "node context/push.mjs"
   },
   "engines": {
     "node": ">=22.12"
