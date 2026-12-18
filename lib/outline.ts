@@ -50,3 +50,21 @@ export function findLessonPosition<M extends OutlineModule>(
   }
   return null;
 }
+
+/** Total length of a module's lessons, in seconds. */
+export function moduleDurationSeconds(courseModule: {
+  lessons: ReadonlyArray<{ duration?: number | null }>;
+}): number {
+  return courseModule.lessons.reduce((sum, lesson) => sum + (lesson.duration ?? 0), 0);
+}
+
+/** The lessons before and after `lessonId` in course order, across module boundaries. */
+export function adjacentLessons<M extends OutlineModule>(
+  modules: readonly NumberedModule<M>[],
+  lessonId: string,
+) {
+  const lessons = modules.flatMap((courseModule) => courseModule.lessons);
+  const index = lessons.findIndex((lesson) => lesson._id === lessonId);
+  if (index === -1) return { previous: null, next: null };
+  return { previous: lessons[index - 1] ?? null, next: lessons[index + 1] ?? null };
+}
