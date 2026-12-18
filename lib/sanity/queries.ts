@@ -107,6 +107,36 @@ export const LESSON_QUERY = defineQuery(/* groq */ `
   }
 `);
 
+/**
+ * Search verification (lib/search/hydrate.ts): the lessons the search agent
+ * picked, with everything a result card shows, all read from Sanity. The
+ * video lookup returns only the chapters and chunks at the requested seconds
+ * (plus the chapter start times for clip lengths), never the whole transcript.
+ */
+export const SEARCH_HITS_QUERY = defineQuery(/* groq */ `
+  *[_type == "lesson" && _id in $ids && defined(slug.current)]{
+    _id,
+    title,
+    "slug": slug.current,
+    duration,
+    thumbnail { ${imageFields} },
+    keyPoints,
+    "intro": pt::text(notes[style == "normal" && !defined(listItem)][0]),
+    "course": *[_type == "course" && references(^._id) && defined(slug.current)][0]{
+      _id,
+      title,
+      "slug": slug.current,
+      ${courseIconField},
+      "modules": modules[]{ title, "lessons": lessons[]->{ _id } }
+    },
+    "video": *[_type == "video" && url == ^.videoUrl][0]{
+      "chapterStarts": chapters[].startSeconds,
+      "chapters": chapters[startSeconds in $seconds]{ startSeconds, label },
+      "chunks": chunks[startSeconds in $seconds]{ startSeconds, text }
+    }
+  }
+`);
+
 export const LESSON_SLUGS_QUERY = defineQuery(/* groq */ `
   *[_type == "lesson" && defined(slug.current)]{ "slug": slug.current }
 `);

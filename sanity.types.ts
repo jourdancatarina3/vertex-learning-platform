@@ -85,6 +85,29 @@ export type Module = {
   >;
 };
 
+export type Video = {
+  _id: string;
+  _type: "video";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  url: string;
+  provider: "youtube" | "vimeo" | "bunny";
+  videoId: string;
+  chapters?: Array<{
+    startSeconds: number;
+    label?: string;
+    _type: "chapter";
+    _key: string;
+  }>;
+  chunks?: Array<{
+    startSeconds: number;
+    text?: string;
+    _type: "chunk";
+    _key: string;
+  }>;
+};
+
 export type SanityImageAssetReference = {
   _ref: string;
   _type: "reference";
@@ -373,6 +396,7 @@ export type AllSanitySchemaTypes =
   | LearningOutcome
   | LessonReference
   | Module
+  | Video
   | SanityImageAssetReference
   | Lesson
   | SanityImageCrop
@@ -613,6 +637,60 @@ export type LESSON_QUERY_RESULT = {
 } | null;
 
 // Source: ../lib/sanity/queries.ts
+// Variable: SEARCH_HITS_QUERY
+// Query: *[_type == "lesson" && _id in $ids && defined(slug.current)]{    _id,    title,    "slug": slug.current,    duration,    thumbnail {   alt,  hotspot,  crop,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },    keyPoints,    "intro": pt::text(notes[style == "normal" && !defined(listItem)][0]),    "course": *[_type == "course" && references(^._id) && defined(slug.current)][0]{      _id,      title,      "slug": slug.current,        "icon": {    "src": coalesce(icon.asset->url, coverImage.asset->url),    "alt": coalesce(icon.alt, coverImage.alt, title)  },      "modules": modules[]{ title, "lessons": lessons[]->{ _id } }    },    "video": *[_type == "video" && url == ^.videoUrl][0]{      "chapterStarts": chapters[].startSeconds,      "chapters": chapters[startSeconds in $seconds]{ startSeconds, label },      "chunks": chunks[startSeconds in $seconds]{ startSeconds, text }    }  }
+export type SEARCH_HITS_QUERY_RESULT = Array<{
+  _id: string;
+  title: string;
+  slug: string;
+  duration: number;
+  thumbnail: {
+    alt: string;
+    hotspot: SanityImageHotspot | null;
+    crop: SanityImageCrop | null;
+    asset: {
+      _id: string;
+      url: string;
+      metadata: {
+        lqip: string | null;
+        dimensions: {
+          width: number;
+          height: number;
+        } | null;
+      } | null;
+    } | null;
+  } | null;
+  keyPoints: Array<string>;
+  intro: string;
+  course: {
+    _id: string;
+    title: string;
+    slug: string;
+    icon: {
+      src: string | null;
+      alt: string;
+    };
+    modules: Array<{
+      title: string;
+      lessons: Array<{
+        _id: string;
+      }>;
+    }>;
+  } | null;
+  video: {
+    chapterStarts: Array<number> | null;
+    chapters: Array<{
+      startSeconds: number;
+      label: string | null;
+    }> | null;
+    chunks: Array<{
+      startSeconds: number;
+      text: string | null;
+    }> | null;
+  } | null;
+}>;
+
+// Source: ../lib/sanity/queries.ts
 // Variable: LESSON_SLUGS_QUERY
 // Query: *[_type == "lesson" && defined(slug.current)]{ "slug": slug.current }
 export type LESSON_SLUGS_QUERY_RESULT = Array<{
@@ -690,6 +768,7 @@ declare global {
     '\n  *[_type == "course" && slug.current == $slug][0]{\n    \n  _id,\n  title,\n  "slug": slug.current,\n  summary,\n  level,\n  price,\n  popular,\n  \n  "icon": {\n    "src": coalesce(icon.asset->url, coverImage.asset->url),\n    "alt": coalesce(icon.alt, coverImage.alt, title)\n  }\n,\n  "category": category->{ title, "slug": slug.current },\n  "moduleCount": count(modules),\n  "lessonCount": count(modules[].lessons[]),\n  "durationSeconds": math::sum(modules[].lessons[]->duration)\n,\n    studentCount,\n    "logo": icon{ alt, "url": asset->url },\n    coverImage { \n  alt,\n  hotspot,\n  crop,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n    learningOutcomes[]{ _key, icon, title, description },\n    "instructor": instructor->{ \n  _id,\n  name,\n  "slug": slug.current,\n  expertise,\n  photo { \n  alt,\n  hotspot,\n  crop,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n },\n    "modules": modules[]{ \n  _key,\n  title,\n  summary,\n  "lessons": lessons[]->{ _id, title, "slug": slug.current, duration, freePreview }\n }\n  }\n': COURSE_QUERY_RESULT;
     '\n  *[_type == "course" && defined(slug.current)]{ "slug": slug.current }\n': COURSE_SLUGS_QUERY_RESULT;
     '\n  *[_type == "lesson" && slug.current == $slug][0]{\n    _id,\n    title,\n    "slug": slug.current,\n    videoUrl,\n    duration,\n    freePreview,\n    studentCount,\n    thumbnail { \n  alt,\n  hotspot,\n  crop,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n    keyPoints,\n    notes,\n    "intro": pt::text(notes[style == "normal" && !defined(listItem)][0]),\n    proTip,\n    resources[]{ _key, type, title, description, url },\n    "course": *[_type == "course" && references(^._id)][0]{\n      _id,\n      title,\n      "slug": slug.current,\n      level,\n      \n  "icon": {\n    "src": coalesce(icon.asset->url, coverImage.asset->url),\n    "alt": coalesce(icon.alt, coverImage.alt, title)\n  }\n,\n      "instructor": instructor->{ \n  _id,\n  name,\n  "slug": slug.current,\n  expertise,\n  photo { \n  alt,\n  hotspot,\n  crop,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n },\n      "modules": modules[]{ \n  _key,\n  title,\n  summary,\n  "lessons": lessons[]->{ _id, title, "slug": slug.current, duration, freePreview }\n }\n    }\n  }\n': LESSON_QUERY_RESULT;
+    '\n  *[_type == "lesson" && _id in $ids && defined(slug.current)]{\n    _id,\n    title,\n    "slug": slug.current,\n    duration,\n    thumbnail { \n  alt,\n  hotspot,\n  crop,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n    keyPoints,\n    "intro": pt::text(notes[style == "normal" && !defined(listItem)][0]),\n    "course": *[_type == "course" && references(^._id) && defined(slug.current)][0]{\n      _id,\n      title,\n      "slug": slug.current,\n      \n  "icon": {\n    "src": coalesce(icon.asset->url, coverImage.asset->url),\n    "alt": coalesce(icon.alt, coverImage.alt, title)\n  }\n,\n      "modules": modules[]{ title, "lessons": lessons[]->{ _id } }\n    },\n    "video": *[_type == "video" && url == ^.videoUrl][0]{\n      "chapterStarts": chapters[].startSeconds,\n      "chapters": chapters[startSeconds in $seconds]{ startSeconds, label },\n      "chunks": chunks[startSeconds in $seconds]{ startSeconds, text }\n    }\n  }\n': SEARCH_HITS_QUERY_RESULT;
     '\n  *[_type == "lesson" && defined(slug.current)]{ "slug": slug.current }\n': LESSON_SLUGS_QUERY_RESULT;
     '\n  *[_type == "instructor" && slug.current == $slug][0]{\n    \n  _id,\n  name,\n  "slug": slug.current,\n  expertise,\n  photo { \n  alt,\n  hotspot,\n  crop,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n,\n    bio,\n    "courses": *[_type == "course" && instructor._ref == ^._id && defined(slug.current)] | order(coalesce(popular, false) desc, _createdAt asc) {\n      \n  _id,\n  title,\n  "slug": slug.current,\n  summary,\n  level,\n  price,\n  popular,\n  \n  "icon": {\n    "src": coalesce(icon.asset->url, coverImage.asset->url),\n    "alt": coalesce(icon.alt, coverImage.alt, title)\n  }\n,\n  "category": category->{ title, "slug": slug.current },\n  "moduleCount": count(modules),\n  "lessonCount": count(modules[].lessons[]),\n  "durationSeconds": math::sum(modules[].lessons[]->duration)\n\n    }\n  }\n': INSTRUCTOR_QUERY_RESULT;
     '\n  *[_type == "instructor" && defined(slug.current)]{ "slug": slug.current }\n': INSTRUCTOR_SLUGS_QUERY_RESULT;
