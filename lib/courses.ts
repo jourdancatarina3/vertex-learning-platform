@@ -16,6 +16,11 @@ const LEVEL_LABELS = {
   advanced: "Advanced",
 } as const satisfies Record<CourseSummaryResult["level"], CourseLevel>;
 
+/** "intermediate" → "Intermediate". */
+export function courseLevelLabel(level: CourseSummaryResult["level"]): CourseLevel {
+  return LEVEL_LABELS[level];
+}
+
 /** Course card data for the home page, catalog and instructor pages. */
 export type CourseSummary = {
   slug: string;
@@ -39,7 +44,7 @@ export function toCourseSummary(course: CourseSummaryResult): CourseSummary | nu
     title: course.title,
     summary: course.summary,
     icon: { src: course.icon.src, alt: course.icon.alt },
-    level: LEVEL_LABELS[course.level],
+    level: courseLevelLabel(course.level),
     durationMinutes: Math.round((course.durationSeconds ?? 0) / 60),
     moduleCount: course.moduleCount,
     lessonCount: course.lessonCount,
@@ -69,7 +74,7 @@ export async function getCourse(slug: string) {
   }
   return {
     ...course,
-    level: LEVEL_LABELS[course.level],
+    level: courseLevelLabel(course.level),
     isPopular: course.popular ?? false,
     durationMinutes: Math.round((course.durationSeconds ?? 0) / 60),
     learningOutcomes: course.learningOutcomes ?? [],
