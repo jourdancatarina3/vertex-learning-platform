@@ -6,7 +6,7 @@ import { fetchPublished } from "@/lib/sanity/live";
 import { LESSON_QUERY, LESSON_SLUGS_QUERY } from "@/lib/sanity/queries";
 
 /** The first sentence of a paragraph ("Next.js" doesn't end one: a stop must be followed by a space). */
-function firstSentence(text: string): string {
+export function firstSentence(text: string): string {
   return text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
 }
 
