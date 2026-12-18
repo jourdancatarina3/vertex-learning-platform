@@ -92,12 +92,14 @@ export const LESSON_QUERY = defineQuery(/* groq */ `
     thumbnail { ${imageFields} },
     keyPoints,
     notes,
+    "intro": pt::text(notes[style == "normal" && !defined(listItem)][0]),
     proTip,
     resources[]{ _key, type, title, description, url },
     "course": *[_type == "course" && references(^._id)][0]{
       _id,
       title,
       "slug": slug.current,
+      level,
       ${courseIconField},
       "instructor": instructor->{ ${instructorCardFields} },
       "modules": modules[]{ ${outlineFields} }
