@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { getCourse, getCourseSlugs } from "@/lib/courses";
 import { formatDuration, formatTimestamp } from "@/lib/format";
+import { moduleDurationSeconds } from "@/lib/outline";
 import { CourseHero } from "./_components/course-hero";
 import { CourseOutline, type OutlineModule } from "./_components/course-outline";
 import { CourseProgress } from "./_components/course-progress";
@@ -27,7 +28,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
   if (!course) notFound();
 
   const modules: OutlineModule[] = course.modules.map((courseModule) => {
-    const seconds = courseModule.lessons.reduce((sum, lesson) => sum + (lesson.duration ?? 0), 0);
+    const seconds = moduleDurationSeconds(courseModule);
     return {
       key: courseModule._key,
       number: courseModule.number,
